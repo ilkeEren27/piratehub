@@ -1,7 +1,8 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { Analytics } from "@vercel/analytics/next";
-import { NextIntlClientProvider } from "next-intl";
+import { notFound } from "next/navigation";
+import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 
 import "../globals.css";
@@ -34,8 +35,12 @@ export async function generateMetadata({ params }) {
 
 export default async function LocaleLayout({ children, params }) {
   const { locale } = await params;
+  // Requests that skip the proxy (anything with a file extension, like a
+  // missing /logo.png) land here with the file name as the "locale". Send
+  // them to the 404 page instead of rendering the home page with a 200.
+  if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  
+
   const messages = await getMessages();
 
   return (

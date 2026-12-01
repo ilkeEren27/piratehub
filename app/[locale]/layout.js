@@ -45,7 +45,10 @@ export default async function LocaleLayout({ children, params }) {
 
   return (
     <html lang={locale}>
+      {/* Browser extensions (e.g. Grammarly) inject attributes on <body>
+          before React hydrates; ignore those attribute mismatches. */}
       <body
+        suppressHydrationWarning
         className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-screen`}
       >
         <NextIntlClientProvider messages={messages}>
